@@ -1,17 +1,16 @@
-import requests
-import os
+import time
+from avito_api import get_new_messages, send_message
+from dialog import generate_reply
 
-def send_message(chat_id: str, text: str):
-    token = os.getenv("AVITO_ACCESS_TOKEN")
+print("Bot started, listening for new messages...")
 
-    url = f"https://api.avito.ru/messenger/v1/accounts/self/chats/{chat_id}/messages"
+while True:
+    try:
+        messages = get_new_messages()
+        for msg in messages:
+            reply = generate_reply(msg)
+            send_message(msg['chat_id'], reply)
+    except Exception as e:
+        print("Error:", e)
+    time.sleep(15)  # проверяем каждые 15 секунд
 
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Content-Type": "application/json"
-    }
-
-    requests.post(url, headers=headers, json={
-        "type": "text",
-        "text": text
-    })
